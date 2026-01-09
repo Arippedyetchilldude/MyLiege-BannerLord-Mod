@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="500" SuggestedHeight="600"
+            HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9"
+            Color="#000000BB" MarginTop="-50">
+
+      <!-- Main Container -->
+      <Children>
+
+        <!-- Title Bar -->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40"
+                Sprite="BlankWhiteSquare_9" Color="#1a1a1aFF" VerticalAlignment="Top">
+          <Children>
+            <!-- Title Text -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                        Text="@Title" Brush="Title.TitleText"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+            <!-- Close Button -->
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30"
+                          HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="5"
+                          Command.Click="ExecuteClose" Brush="ButtonBrush1">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                            Text="X" Brush="Title.TitleText"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Children>
+            </ButtonWidget>
+          </Children>
+        </Widget>
+
+        <!-- Chat History Area -->
+        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="460"
+                         MarginTop="50" MarginLeft="10" MarginRight="10" MarginBottom="100"
+                         ClipRect="VisualDefinition" AutoHideScrollBars="true"
+                         InnerPanel="ChatHistoryInnerPanel" VerticalScrollbar="ChatScrollbar">
+          <Children>
+            <!-- Scrollbar -->
+            <ScrollbarWidget Id="ChatScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent"
+                             SuggestedWidth="15" HorizontalAlignment="Right"
+                             AlignmentAxis="Vertical" Handle="ScrollHandle" MarginRight="-5">
+              <Children>
+                <Widget Id="ScrollHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed"
+                        SuggestedWidth="12" SuggestedHeight="40" Sprite="BlankWhiteSquare_9"
+                        Color="#666666FF"/>
+              </Children>
+            </ScrollbarWidget>
+
+            <!-- Chat Content -->
+            <Widget Id="ChatHistoryInnerPanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren">
+              <Children>
+                <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren"
+                                Text="@ChatHistory" Brush="Encyclopedia.Text"
+                                MarginLeft="5" MarginRight="20"/>
+              </Children>
+            </Widget>
+          </Children>
+        </ScrollablePanel>
+
+        <!-- Input Area -->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="80"
+                VerticalAlignment="Bottom" Sprite="BlankWhiteSquare_9" Color="#1a1a1aFF">
+          <Children>
+            <!-- Input Field -->
+            <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="35"
+                                MarginLeft="10" MarginRight="90" MarginTop="10"
+                                Text="@InputText" Brush="Popup.Text.Small"
+                                IsEnabled="@IsProcessing.Not"/>
+
+            <!-- Submit Button -->
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="35"
+                          HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="10" MarginTop="10"
+                          Command.Click="ExecuteSubmitQuery" Brush="ButtonBrush1"
+                          IsEnabled="@IsProcessing.Not">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                            Text="Ask" Brush="Title.TitleText"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Children>
+            </ButtonWidget>
+
+            <!-- Hint Text -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="20"
+                        Text="Press L to close. Type your question and click Ask."
+                        Brush="Encyclopedia.Text" MarginLeft="10" MarginTop="50"
+                        VerticalAlignment="Bottom"/>
+          </Children>
+        </Widget>
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>
