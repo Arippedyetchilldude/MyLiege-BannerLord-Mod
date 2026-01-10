@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+Modules/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# NuGet
+packages/
+*.nupkg
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment config
+env.xml
+
+# Build artifacts
+*.dll
+*.pdb
+*.exe
+
+# But keep these in _Module for distribution reference
+!_Module/**
