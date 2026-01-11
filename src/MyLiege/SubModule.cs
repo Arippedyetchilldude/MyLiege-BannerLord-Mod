@@ -58,7 +58,7 @@ namespace MyLiege
                 // Register our campaign behavior for handling game data queries
                 campaignStarter.AddBehavior(new MyLiegeCampaignBehavior());
 
-                InformationManager.DisplayMessage(new InformationMessage($"{ModName}: AI Companion ready! Press L to open chat.", Colors.Cyan));
+                InformationManager.DisplayMessage(new InformationMessage($"{ModName}: AI Companion ready! Press F9 to open chat.", Colors.Cyan));
             }
         }
 
@@ -69,8 +69,8 @@ namespace MyLiege
         {
             base.OnApplicationTick(dt);
 
-            // Check for hotkey to open chat window (L key)
-            if (Campaign.Current != null && Input.IsKeyPressed(InputKey.L))
+            // Check for hotkey to open chat window (F9 key)
+            if (Campaign.Current != null && Input.IsKeyPressed(InputKey.F9))
             {
                 ChatScreenManager.ToggleChatScreen();
             }

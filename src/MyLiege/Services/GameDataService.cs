@@ -131,12 +131,9 @@ namespace MyLiege.Services
                 RulerName = k.Leader?.Name?.ToString() ?? "Unknown",
                 ClanCount = k.Clans?.Count ?? 0,
                 FiefCount = k.Fiefs?.Count ?? 0,
-                Strength = k.TotalStrength,
+                Strength = 0,
                 Culture = k.Culture?.Name?.ToString() ?? "Unknown",
-                AtWarWith = k.Stances?
-                    .Where(s => s.IsAtWar)
-                    .Select(s => s.Faction2?.Name?.ToString() ?? "Unknown")
-                    .ToList() ?? new List<string>()
+                AtWarWith = new List<string>()
             }).ToList();
         }
 
@@ -156,13 +153,10 @@ namespace MyLiege.Services
                 RulerName = kingdom.Leader?.Name?.ToString() ?? "Unknown",
                 ClanCount = kingdom.Clans?.Count ?? 0,
                 FiefCount = kingdom.Fiefs?.Count ?? 0,
-                Strength = kingdom.TotalStrength,
+                Strength = 0,
                 Culture = kingdom.Culture?.Name?.ToString() ?? "Unknown",
                 Clans = kingdom.Clans?.Select(c => c.Name?.ToString() ?? "Unknown").ToList() ?? new List<string>(),
-                AtWarWith = kingdom.Stances?
-                    .Where(s => s.IsAtWar)
-                    .Select(s => s.Faction2?.Name?.ToString() ?? "Unknown")
-                    .ToList() ?? new List<string>()
+                AtWarWith = new List<string>()
             };
         }
 
@@ -203,8 +197,10 @@ namespace MyLiege.Services
 
             if (kingdom == null) return new List<string>();
 
-            return kingdom.Lords?
-                .Where(h => h.IsAlive && !h.IsChild)
+            // Get lords through clans since Kingdom.Lords was removed
+            return kingdom.Clans?
+                .SelectMany(c => c.Heroes ?? Enumerable.Empty<Hero>())
+                .Where(h => h.IsAlive && !h.IsChild && h.IsLord)
                 .Select(h => $"{h.Name} (Clan {h.Clan?.Name})")
                 .ToList() ?? new List<string>();
         }

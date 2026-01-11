@@ -1,6 +1,5 @@
 using System;
 using TaleWorlds.Engine.GauntletUI;
-using TaleWorlds.GauntletUI.Data;
 using TaleWorlds.ScreenSystem;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
@@ -14,7 +13,7 @@ namespace MyLiege.UI
     public static class ChatScreenManager
     {
         private static GauntletLayer? _gauntletLayer;
-        private static IGauntletMovie? _movie;
+        private static GauntletMovieIdentifier? _movie;
         private static ChatViewModel? _viewModel;
         private static bool _isOpen = false;
 
@@ -49,13 +48,13 @@ namespace MyLiege.UI
                 _viewModel = new ChatViewModel();
 
                 // Create a new Gauntlet layer (higher number = on top)
-                _gauntletLayer = new GauntletLayer(1000, "GauntletLayer", false);
+                _gauntletLayer = new GauntletLayer("MyLiegeLayer", 1000);
 
                 // Load the movie (UI prefab)
                 _movie = _gauntletLayer.LoadMovie("MyLiegeChat", _viewModel);
 
-                // Add input handling
-                _gauntletLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.TextInput);
+                // Add input handling - capture mouse clicks for this layer
+                _gauntletLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.Mouse);
                 _gauntletLayer.IsFocusLayer = true;
                 ScreenManager.TrySetFocus(_gauntletLayer);
 

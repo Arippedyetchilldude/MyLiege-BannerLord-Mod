@@ -7,16 +7,18 @@ namespace MyLiege.Services
 {
     /// <summary>
     /// Service for processing natural language queries about game data.
-    /// Uses pattern matching and keyword detection to understand user intent
-    /// and delegates to GameDataService for data retrieval.
+    /// Uses Claude AI for intelligent understanding when available,
+    /// falls back to pattern matching otherwise.
     /// </summary>
     public class AIQueryService
     {
         private readonly GameDataService _gameDataService;
+        private readonly ClaudeApiService _claudeApiService;
 
         public AIQueryService(GameDataService gameDataService)
         {
             _gameDataService = gameDataService;
+            _claudeApiService = new ClaudeApiService(gameDataService);
         }
 
         /// <summary>
@@ -27,40 +29,68 @@ namespace MyLiege.Services
             if (string.IsNullOrWhiteSpace(query))
                 return "Please ask me a question about your game!";
 
+            // Try using Claude AI if available
+            if (_claudeApiService.IsAvailable)
+            {
+                try
+                {
+                    var aiResponse = _claudeApiService.ProcessQueryWithAI(query);
+                    if (!string.IsNullOrEmpty(aiResponse))
+                    {
+                        // Show errors so we can debug
+                        if (aiResponse.StartsWith("AI Error") || aiResponse.StartsWith("API Error"))
+                        {
+                            return "[brain error] " + aiResponse;
+                        }
+                        return aiResponse;
+                    }
+                    // Empty response - fall through
+                    return "[brain empty] No response from AI";
+                }
+                catch (Exception ex)
+                {
+                    return "[brain error] " + ex.Message;
+                }
+            }
+
+            // No API key set - show message
             string normalizedQuery = query.ToLowerInvariant().Trim();
+
+            // Fallback to pattern matching - prefix with "no brain" so user knows AI isn't active
+            const string NO_BRAIN = "[no API key] ";
 
             try
             {
+                // Troop queries - check FIRST because "how do i get" contains "i" which would match player query
+                if (IsTroopQuery(normalizedQuery))
+                    return NO_BRAIN + HandleTroopQuery(normalizedQuery, query);
+
                 // Player/Self queries
                 if (IsPlayerQuery(normalizedQuery))
-                    return HandlePlayerQuery(normalizedQuery);
+                    return NO_BRAIN + HandlePlayerQuery(normalizedQuery);
 
                 // Clan queries
                 if (IsClanQuery(normalizedQuery))
-                    return HandleClanQuery(normalizedQuery, query);
+                    return NO_BRAIN + HandleClanQuery(normalizedQuery, query);
 
                 // Kingdom queries
                 if (IsKingdomQuery(normalizedQuery))
-                    return HandleKingdomQuery(normalizedQuery, query);
+                    return NO_BRAIN + HandleKingdomQuery(normalizedQuery, query);
 
                 // Hero/Character queries
                 if (IsHeroQuery(normalizedQuery))
-                    return HandleHeroQuery(normalizedQuery, query);
+                    return NO_BRAIN + HandleHeroQuery(normalizedQuery, query);
 
                 // Settlement queries
                 if (IsSettlementQuery(normalizedQuery))
-                    return HandleSettlementQuery(normalizedQuery, query);
-
-                // Troop queries
-                if (IsTroopQuery(normalizedQuery))
-                    return HandleTroopQuery(normalizedQuery, query);
+                    return NO_BRAIN + HandleSettlementQuery(normalizedQuery, query);
 
                 // Party queries
                 if (IsPartyQuery(normalizedQuery))
-                    return HandlePartyQuery(normalizedQuery);
+                    return NO_BRAIN + HandlePartyQuery(normalizedQuery);
 
                 // Default response
-                return "I'm not sure what you're asking about. Try asking about:\n" +
+                return NO_BRAIN + "I'm not sure what you're asking about. Try asking about:\n" +
                        "- Your character (e.g., 'What is my gold?')\n" +
                        "- Clans (e.g., 'Who is in the Vlandia clan?')\n" +
                        "- Kingdoms (e.g., 'What kingdoms exist?')\n" +
@@ -69,7 +99,7 @@ namespace MyLiege.Services
             }
             catch (Exception ex)
             {
-                return $"Sorry, I encountered an error while looking that up: {ex.Message}";
+                return NO_BRAIN + $"Sorry, I encountered an error while looking that up: {ex.Message}";
             }
         }
 
@@ -168,16 +198,10 @@ namespace MyLiege.Services
                     ? $"Your clan owns {player.FiefCount} fief(s)."
                     : "Your clan does not own any fiefs yet.";
 
-            // General info
-            return $"Here's your status:\n" +
-                   $"• Name: {player.Name}\n" +
-                   $"• Clan: {player.ClanName}\n" +
-                   $"• Kingdom: {player.KingdomName}\n" +
-                   $"• Gold: {player.Gold:N0}\n" +
-                   $"• Influence: {player.Influence:N0}\n" +
-                   $"• Level: {player.Level}\n" +
-                   $"• Troops: {player.TroopCount}\n" +
-                   $"• Fiefs: {player.FiefCount}";
+            // General info - compact format
+            return $"{player.Name} | {player.ClanName} | {player.KingdomName}\n" +
+                   $"Gold: {player.Gold:N0} | Influence: {player.Influence:N0} | Level {player.Level}\n" +
+                   $"Troops: {player.TroopCount} | Fiefs: {player.FiefCount}";
         }
 
         private string HandleClanQuery(string query, string originalQuery)
@@ -212,15 +236,11 @@ namespace MyLiege.Services
                 return $"Members of {clan.Name}:\n" + string.Join("\n", members.Select(m => $"• {m}"));
             }
 
-            // General clan info
-            return $"Clan {clan.Name}:\n" +
-                   $"• Leader: {clan.LeaderName}\n" +
-                   $"• Kingdom: {clan.KingdomName}\n" +
-                   $"• Tier: {clan.Tier}\n" +
-                   $"• Renown: {clan.Renown:N0}\n" +
-                   $"• Influence: {clan.Influence:N0}\n" +
-                   $"• Members: {clan.MemberCount}\n" +
-                   (clan.Fiefs.Count > 0 ? $"• Fiefs: {string.Join(", ", clan.Fiefs)}" : "• Fiefs: None");
+            // General clan info - compact
+            return $"Clan {clan.Name} (Tier {clan.Tier}) - {clan.KingdomName}\n" +
+                   $"Leader: {clan.LeaderName} | Members: {clan.MemberCount}\n" +
+                   $"Renown: {clan.Renown:N0} | Influence: {clan.Influence:N0}\n" +
+                   (clan.Fiefs.Count > 0 ? $"Fiefs: {string.Join(", ", clan.Fiefs)}" : "No fiefs");
         }
 
         private string HandleKingdomQuery(string query, string originalQuery)
@@ -261,14 +281,11 @@ namespace MyLiege.Services
                 return $"Clans of {kingdom.Name}:\n" + string.Join("\n", kingdom.Clans.Select(c => $"• {c}"));
             }
 
-            // General kingdom info
-            return $"Kingdom of {kingdom.Name}:\n" +
-                   $"• Ruler: {kingdom.RulerName}\n" +
-                   $"• Culture: {kingdom.Culture}\n" +
-                   $"• Clans: {kingdom.ClanCount}\n" +
-                   $"• Fiefs: {kingdom.FiefCount}\n" +
-                   $"• Military Strength: {kingdom.Strength:N0}\n" +
-                   (kingdom.AtWarWith.Count > 0 ? $"• At War With: {string.Join(", ", kingdom.AtWarWith)}" : "• At Peace");
+            // General kingdom info - compact
+            return $"{kingdom.Name} ({kingdom.Culture})\n" +
+                   $"Ruler: {kingdom.RulerName}\n" +
+                   $"Clans: {kingdom.ClanCount} | Fiefs: {kingdom.FiefCount}\n" +
+                   (kingdom.AtWarWith.Count > 0 ? $"At war with: {string.Join(", ", kingdom.AtWarWith)}" : "At peace");
         }
 
         private string HandleHeroQuery(string query, string originalQuery)
@@ -282,12 +299,9 @@ namespace MyLiege.Services
             if (hero == null)
                 return $"I couldn't find anyone named '{heroName}'.";
 
-            return $"{hero.Name}:\n" +
-                   $"• Clan: {hero.ClanName}\n" +
-                   $"• Age: {hero.Age}\n" +
-                   $"• Culture: {hero.Culture}\n" +
-                   $"• Occupation: {hero.Occupation}\n" +
-                   $"• Location: {hero.Location}";
+            return $"{hero.Name} ({hero.Age}yo, {hero.Culture})\n" +
+                   $"Clan: {hero.ClanName} | {hero.Occupation}\n" +
+                   $"Location: {hero.Location}";
         }
 
         private string HandleSettlementQuery(string query, string originalQuery)
@@ -316,11 +330,9 @@ namespace MyLiege.Services
             if (settlement == null)
                 return $"I couldn't find a settlement named '{settlementName}'.";
 
-            return $"{settlement.Name}:\n" +
-                   $"• Type: {settlement.Type}\n" +
-                   $"• Owner: {settlement.OwnerClan}\n" +
-                   $"• Culture: {settlement.Culture}\n" +
-                   (settlement.Prosperity > 0 ? $"• Prosperity: {settlement.Prosperity:N0}" : "");
+            return $"{settlement.Name} ({settlement.Type})\n" +
+                   $"Owner: {settlement.OwnerClan} | {settlement.Culture}" +
+                   (settlement.Prosperity > 0 ? $"\nProsperity: {settlement.Prosperity:N0}" : "");
         }
 
         private string HandleTroopQuery(string query, string originalQuery)
@@ -343,19 +355,16 @@ namespace MyLiege.Services
             if (troop == null)
                 return $"I couldn't find a troop called '{troopName}'.";
 
-            string response = $"{troop.TroopName}:\n" +
-                              $"• Tier: {troop.Tier}\n" +
-                              $"• Culture: {troop.Culture}\n";
+            string response = $"{troop.TroopName} (Tier {troop.Tier}, {troop.Culture})\n";
 
             if (troop.UpgradeTargets.Count > 0)
-                response += $"• Upgrades to: {string.Join(", ", troop.UpgradeTargets)}";
+                response += $"Upgrades to: {string.Join(", ", troop.UpgradeTargets)}";
             else
-                response += "• This is a max-tier troop (no further upgrades).";
+                response += "Max-tier troop";
 
-            // Also show how to get this troop
             var predecessors = _gameDataService.FindTroopPredecessors(troopName);
             if (predecessors.Count > 0 && !predecessors[0].Contains("base tier"))
-                response += $"\n• Upgraded from: {string.Join(", ", predecessors)}";
+                response += $"\nFrom: {string.Join(", ", predecessors)}";
 
             return response;
         }
@@ -383,14 +392,10 @@ namespace MyLiege.Services
                 return $"Your troops:\n" + string.Join("\n", party.Troops.Take(20).Select(t => $"• {t}"));
             }
 
-            // General party info
-            return $"Your Party:\n" +
-                   $"• Total troops: {party.TotalTroops}\n" +
-                   $"• Wounded: {party.WoundedCount}\n" +
-                   $"• Prisoners: {party.PrisonerCount}\n" +
-                   $"• Morale: {party.Morale:N0}\n" +
-                   $"• Food: {party.Food:N0} days\n" +
-                   $"• Speed: {party.Speed:N1}";
+            // General party info - compact
+            return $"Party: {party.TotalTroops} troops ({party.WoundedCount} wounded)\n" +
+                   $"Prisoners: {party.PrisonerCount} | Morale: {party.Morale:N0}\n" +
+                   $"Food: {party.Food:N0} days | Speed: {party.Speed:N1}";
         }
 
         #endregion

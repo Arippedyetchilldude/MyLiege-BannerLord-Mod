@@ -11,64 +11,66 @@
         <Description>AI Companion mod for Mount and Blade II: Bannerlord</Description>
     </PropertyGroup>
 
-    <!-- Game Installation Path - Users should set BANNERLORD_GAME_DIR environment variable -->
-    <PropertyGroup>
-        <GameFolder Condition="'$(BANNERLORD_GAME_DIR)' != ''">$(BANNERLORD_GAME_DIR)</GameFolder>
-        <GameFolder Condition="'$(GameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
-    </PropertyGroup>
-
-    <!-- Reference TaleWorlds assemblies from game installation -->
+    <!-- Reference TaleWorlds assemblies from local lib folder -->
     <ItemGroup>
         <Reference Include="TaleWorlds.Core">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.Core.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Core.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="TaleWorlds.Core.ViewModelCollection">
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Core.ViewModelCollection.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.Engine">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.Engine.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Engine.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.Engine.GauntletUI">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.Engine.GauntletUI.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Engine.GauntletUI.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.GauntletUI">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.GauntletUI.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.GauntletUI.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.GauntletUI.Data">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.GauntletUI.Data.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.GauntletUI.Data.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.InputSystem">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.InputSystem.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.InputSystem.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.Library">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.Library.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Library.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.Localization">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.Localization.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.Localization.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.MountAndBlade">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.MountAndBlade.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.MountAndBlade.ViewModelCollection">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.ViewModelCollection.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.MountAndBlade.ViewModelCollection.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.ScreenSystem">
-            <HintPath>$(GameFolder)\bin\Win64_Shipping_Client\TaleWorlds.ScreenSystem.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.ScreenSystem.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="TaleWorlds.ObjectSystem">
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.ObjectSystem.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.CampaignSystem">
-            <HintPath>$(GameFolder)\Modules\SandBox\bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.CampaignSystem.dll</HintPath>
             <Private>false</Private>
         </Reference>
         <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection">
-            <HintPath>$(GameFolder)\Modules\SandBox\bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath>
+            <HintPath>$(ProjectDir)..\..\lib\TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath>
             <Private>false</Private>
         </Reference>
     </ItemGroup>
@@ -76,6 +78,11 @@
     <!-- NuGet packages for AI integration -->
     <ItemGroup>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    </ItemGroup>
+
+    <!-- System references for HTTP -->
+    <ItemGroup>
+        <Reference Include="System.Net.Http" />
     </ItemGroup>
 
     <!-- Copy files to module folder after build -->
